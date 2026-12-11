@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120" role="img" aria-label="Vecture Geometric Armadillo Logo">
+  <defs>
+    <linearGradient id="cyanPlate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="petrolPlate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#155E75"/>
+      <stop offset="100%" stop-color="#0F4C5C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Graphite base / legs & shadow -->
+  <polygon points="36,92 52,82 62,96 44,96" fill="#374151"/>
+  <polygon points="94,92 108,82 116,96 100,96" fill="#374151"/>
+  <polygon points="18,86 38,76 42,88" fill="#1F2937"/>
+
+  <!-- Segmented 4-plate armored shell (Low-Poly Armadillo "Vec") -->
+  <polygon points="32,76 50,42 64,42 54,78" fill="#1F2937" stroke="#0B132B" stroke-width="1.5"/>
+  <polygon points="56,78 66,34 82,34 72,78" fill="url(#petrolPlate)" stroke="#0B132B" stroke-width="1.5"/>
+  <polygon points="74,78 84,32 100,36 90,78" fill="url(#cyanPlate)" stroke="#0B132B" stroke-width="1.5"/>
+  <polygon points="92,78 102,38 118,52 108,80" fill="#155E75" stroke="#0B132B" stroke-width="1.5"/>
+
+  <!-- Geometric head & ear -->
+  <polygon points="118,52 142,64 138,76 110,78" fill="#00E5FF" stroke="#0B132B" stroke-width="1.5"/>
+  <polygon points="116,42 126,50 116,54" fill="#374151"/>
+  <circle cx="129" cy="64" r="2.2" fill="#0B132B"/>
+
+  <!-- Wordmark -->
+  <text x="160" y="64" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="4" fill="#00E5FF">VECTURE</text>
+  <text x="162" y="84" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.4" fill="#9CA3AF">ISOLATION BY DESIGN · ISORA CLOUD GROUP</text>
+</svg>

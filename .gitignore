@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.venv/
+venv/
+vecture_audit_report.*
