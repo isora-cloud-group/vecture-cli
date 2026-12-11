@@ -2,6 +2,11 @@
 
 All notable changes to **Vecture CLI (`vecture-cli`)** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-11
+
+### Removed
+* Removed MariaDB (`cdv-mdb`) from Core Data Vault engine status inspection, user provisioning (`provision_mariadb_user`), `_DB_ENGINE_SUFFIXES`, locales, and documentation to stay aligned with `vecture-core/datavault` `1.0.1`.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
