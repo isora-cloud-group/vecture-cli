@@ -340,21 +340,14 @@ class TestDatabasesStreamsAndTopology(unittest.TestCase):
         self.assertNotIn(creds["DB_PASSWORD"], logs[0]["details"])
         self.assertNotIn("supersecretroot", logs[0]["details"])
 
-    def test_provision_mariadb_and_mongo_users_zero_argv_secrets(self) -> None:
-        mdb_c = _make_fake_container("acme-cdv-mdb")
+    def test_provision_mongo_user_zero_argv_secrets(self) -> None:
         mng_c = _make_fake_container("acme-cdv-mng")
-        self.engine.get_container.side_effect = lambda name: mdb_c if name == "acme-cdv-mdb" else mng_c
-        self.engine.get_container_env.side_effect = lambda c: (
-            {"MARIADB_ROOT_PASSWORD": "mdbrootsecret"}
-            if c.name == "acme-cdv-mdb"
-            else {"MONGO_INITDB_ROOT_USERNAME": "cdv_admin", "MONGO_INITDB_ROOT_PASSWORD": "mngrootsecret"}
-        )
+        self.engine.get_container.return_value = mng_c
+        self.engine.get_container_env.return_value = {
+            "MONGO_INITDB_ROOT_USERNAME": "cdv_admin",
+            "MONGO_INITDB_ROOT_PASSWORD": "mngrootsecret",
+        }
         self.engine.exec_in_container.return_value = (0, "OK")
-
-        mdb_creds = databases.provision_mariadb_user(self.catalog, self.engine, "acme", "usr_wp", "db_wp")
-        self.assertEqual(mdb_creds["DB_HOST"], "acme-cdv-amb")
-        self.assertEqual(mdb_creds["DB_PORT"], 3306)
-        self.assertEqual(len(mdb_creds["DB_PASSWORD"]), 24)
 
         mng_creds = databases.provision_mongo_user(self.catalog, self.engine, "acme", "usr_ovl", "db_ovl")
         self.assertEqual(mng_creds["DB_HOST"], "acme-cdv-amb")
@@ -363,13 +356,10 @@ class TestDatabasesStreamsAndTopology(unittest.TestCase):
 
         for call in self.engine.exec_in_container.call_args_list:
             cmd_joined = " ".join(call.args[1])
-            self.assertNotIn("mdbrootsecret", cmd_joined)
             self.assertNotIn("mngrootsecret", cmd_joined)
-            self.assertNotIn(mdb_creds["DB_PASSWORD"], cmd_joined)
             self.assertNotIn(mng_creds["DB_PASSWORD"], cmd_joined)
 
         for row in self.catalog.list_change_logs(org_acronym="acme", module="DB"):
-            self.assertNotIn(mdb_creds["DB_PASSWORD"], row["details"])
             self.assertNotIn(mng_creds["DB_PASSWORD"], row["details"])
 
     def test_enable_ddl_serializer_and_toggle_tcp_stream_and_topology(self) -> None:

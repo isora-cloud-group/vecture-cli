@@ -180,83 +180,6 @@ def provision_postgres_role(
     }
 
 
-def provision_mariadb_user(
-    catalog: VectureCatalog,
-    engine: DockerEngine,
-    org_acronym: str,
-    username: str,
-    database_name: str,
-) -> dict[str, Any]:
-    """Provision a MariaDB database and user inside <org>-cdv-mdb."""
-    acr = org_acronym.strip().lower()
-    ok, msg = validate_org_acronym(acr)
-    if not ok:
-        raise ValueError(msg)
-
-    ok, msg = validate_sql_identifier(username)
-    if not ok:
-        raise ValueError(msg)
-
-    ok, msg = validate_sql_identifier(database_name)
-    if not ok:
-        raise ValueError(msg)
-
-    mdb_container = f"{acr}-cdv-mdb"
-    container = engine.get_container(mdb_container)
-    if container is None:
-        raise DockerEngineError(f"MariaDB CDV container '{mdb_container}' was not found.")
-
-    env = engine.get_container_env(container)
-    root_pw = env.get("MARIADB_ROOT_PASSWORD") or env.get("MYSQL_ROOT_PASSWORD")
-    if not root_pw:
-        raise ValueError("MARIADB_ROOT_PASSWORD was not found in the target container environment.")
-
-    generated_password = generate_safe_password(24)
-    sql = "\n".join(
-        [
-            f"CREATE DATABASE IF NOT EXISTS `{database_name}`;",
-            f"CREATE USER IF NOT EXISTS '{username}'@'%' IDENTIFIED BY '{generated_password}';",
-            f"ALTER USER '{username}'@'%' IDENTIFIED BY '{generated_password}';",
-            f"GRANT ALL PRIVILEGES ON `{database_name}`.* TO '{username}'@'%';",
-            "FLUSH PRIVILEGES;",
-        ]
-    )
-
-    script = 'printf "%s\n" "$VECTURE_SQL" | mariadb -u root'
-    exit_code, output = engine.exec_in_container(
-        mdb_container,
-        ["sh", "-c", script],
-        environment={"MYSQL_PWD": root_pw, "VECTURE_SQL": sql},
-    )
-    if exit_code != 0:
-        catalog.log_change(
-            org_acronym=acr,
-            module="DB",
-            action="PROVISION_MDB_USER",
-            target=f"{mdb_container}/{username}",
-            details={"error": output[:300]},
-            status="ERROR",
-        )
-        raise DockerEngineError(f"mariadb failed (exit {exit_code}): {output}")
-
-    ambassador_host = f"{acr}-cdv-amb"
-    catalog.log_change(
-        org_acronym=acr,
-        module="DB",
-        action="PROVISION_MDB_USER",
-        target=f"{mdb_container}/{username}",
-        details={"db_host": ambassador_host, "db_port": 3306, "database": database_name},
-        status="SUCCESS",
-    )
-    return {
-        "DB_HOST": ambassador_host,
-        "DB_PORT": 3306,
-        "DB_NAME": database_name,
-        "DB_USER": username,
-        "DB_PASSWORD": generated_password,
-    }
-
-
 def provision_mongo_user(
     catalog: VectureCatalog,
     engine: DockerEngine,
@@ -483,11 +406,10 @@ def toggle_tcp_stream(
 
 
 def list_cdv_engines_status(engine: DockerEngine, org_acronym: str) -> list[dict[str, str]]:
-    """Inspect Core Data Vault engine containers (PostgreSQL, MariaDB, MongoDB, Valkey, Rclone)."""
+    """Inspect Core Data Vault engine containers (PostgreSQL, MongoDB, Valkey, Rclone)."""
     acr = org_acronym.strip().lower()
     expected = [
         ("pgs", "PostgreSQL", "5432"),
-        ("mdb", "MariaDB", "3306"),
         ("mng", "MongoDB", "27017"),
         ("vlk", "Valkey", "6379"),
         ("rcl", "Rclone", "5572"),
@@ -518,7 +440,6 @@ def run_databases_menu(
         db_acronyms = [
             ("CDV", t("acr_desc.CDV")),
             ("pgs", t("acr_desc.pgs")),
-            ("mdb", t("acr_desc.mdb")),
             ("mng", t("acr_desc.mng")),
             ("vlk", t("acr_desc.vlk")),
             ("rcl", t("acr_desc.rcl")),
@@ -529,7 +450,6 @@ def run_databases_menu(
         menu_items = [
             ("status", t("db.menu.status")),
             ("pg_role", t("db.menu.pg_role")),
-            ("mdb_user", t("db.menu.mdb_user")),
             ("mng_user", t("db.menu.mng_user")),
             ("ddl", t("db.menu.ddl")),
             ("toggle_stream", t("db.menu.toggle_stream")),
@@ -604,7 +524,7 @@ def run_databases_menu(
                     )
                 )
 
-            elif action in ("mdb_user", "mng_user"):
+            elif action == "mng_user":
                 orgs = [o["acronym"] for o in catalog.list_organizations()]
                 org = (
                     questionary.select(t("db.prompt.org"), choices=orgs, style=VECTURE_PROMPT_STYLE).ask()
@@ -619,11 +539,7 @@ def run_databases_menu(
                 db_name = questionary.text(t("db.prompt.db"), style=VECTURE_PROMPT_STYLE).ask()
                 if not db_name:
                     continue
-                creds = (
-                    provision_mariadb_user(catalog, engine, org, username, db_name)
-                    if action == "mdb_user"
-                    else provision_mongo_user(catalog, engine, org, username, db_name)
-                )
+                creds = provision_mongo_user(catalog, engine, org, username, db_name)
                 env_block = "\n".join(f"{k}={v}" for k, v in creds.items())
                 console.print(
                     Panel(

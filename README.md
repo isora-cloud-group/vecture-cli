@@ -23,7 +23,7 @@ While declarative repositories (`vecture-core` and `vecture-apm-*`) define compu
 | :--- | :--- |
 | **Organizations (DTZ)** | Validate and register tenant acronyms (`^[a-z0-9]{3,5}$`), blocking reserved infrastructure tokens, and correlate live `EGB`, `CDV`, and `APM` (`Standalone` / `Isolated`) containers. |
 | **Networks & Isolation** | Provision `global-uob-net` (`172.21.0.0/16`, `enable_icc=false`), allocate collision-free consecutive CIDR blocks (`172.18.0.0/28` apps/CDV, `172.19.0.0/24` org DTZ, `172.20.0.0/29` gateway EGB) with customizable base CIDR and increment octet, and audit live containers for boundary leaks. |
-| **Databases & TCP Streams** | Read superuser credentials from active container environments via `docker-py`, provision PostgreSQL roles (`CREATEDB`, `lock_timeout='0'`) without passing secrets on CLI argv, inject DDL serialization triggers, inspect `pgs` / `mdb` / `mng` / `vlk` / `rcl`, and toggle Nginx `streams.d` routes live with `nginx -s reload`. |
+| **Databases & TCP Streams** | Read superuser credentials from active container environments via `docker-py`, provision PostgreSQL roles (`CREATEDB`, `lock_timeout='0'`) without passing secrets on CLI argv, inject DDL serialization triggers, inspect `pgs` / `mng` / `vlk` / `rcl`, and toggle Nginx `streams.d` routes live with `nginx -s reload`. |
 | **Topology & SSH Assistant** | Render a live `rich.tree` grouped by Domain Trust Zone (`DTZ`) with `[TCP EXPOSED]` badges and generate loopback-bound (`127.0.0.1`) SSH inspection tunnels. |
 | **Acronym Catalog** | Browse and register official 3-to-4-letter Vecture infrastructure, engine, and application codes. |
 | **Audit & Change Logs** | Record every mutation into `~/.local/share/vecture/catalog.db` (`0600`) with interactive filtering and `.json` / `.md` export. |
@@ -39,7 +39,7 @@ While declarative repositories (`vecture-core` and `vecture-apm-*`) define compu
              |
      [ <org>-dtz-net ]   (Isolated APM apps, <org>-cdv-amb, <org>-<pkg>-std-amb)
              |
-     [ <org>-cdv-net ]   (internal: true -> pgs, mdb, mng, vlk, rcl)
+     [ <org>-cdv-net ]   (internal: true -> pgs, mng, vlk, rcl)
 ```
 
 * **`Standalone` (`std`):** Self-contained APM package encapsulating its own ambassador and private engines inside `<org>-<pkg>-net` (`internal: true`).

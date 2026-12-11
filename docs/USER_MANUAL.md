@@ -42,7 +42,7 @@ Vecture splits responsibilities cleanly between declarative Compose stacks (`vec
 
 When database troubleshooting is needed without exposing container ports on the Docker host:
 
-1. In **3. Databases & Dynamic TCP Streams**, toggle a stream `ON` inside `<org>-cdv-amb` (or `<org>-<pkg>-std-amb`), targeting `<org>-cdv-pgs`, `<org>-cdv-mdb`, `<org>-cdv-mng`, or `<org>-cdv-vlk`.
+1. In **3. Databases & Dynamic TCP Streams**, toggle a stream `ON` inside `<org>-cdv-amb` (or `<org>-<pkg>-std-amb`), targeting `<org>-cdv-pgs`, `<org>-cdv-mng`, or `<org>-cdv-vlk`.
 2. In **4. Live Topology & SSH Inspection**, generate a loopback SSH command (`ssh -N -L 127.0.0.1:<local_port>:<container_ip>:<db_port> <user>@<host>`).
 3. Toggle the stream `OFF` as soon as inspection completes.
 

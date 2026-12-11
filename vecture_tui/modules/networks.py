@@ -23,7 +23,7 @@ DEFAULT_BASE_OCTET = 18
 MIN_BASE_OCTET = 16
 MAX_BASE_OCTET = 28
 
-_DB_ENGINE_SUFFIXES = ("-pgs", "-mdb", "-mng", "-vlk")
+_DB_ENGINE_SUFFIXES = ("-pgs", "-mng", "-vlk")
 
 
 def _parse_base_ipv4(raw_base: str) -> list[int]:

@@ -35,7 +35,7 @@ vecture-cli/
 5. **Network Isolation Rules:**
    * `global-uob-net` must use `enable_icc=False`.
    * `<org>-cdv-net` and `<org>-<pkg>-net` must use `internal=True`.
-   * Database engines (`-pgs`, `-mdb`, `-mng`, `-vlk`) must never attach directly to `*-dtz-net` or `global-uob-net`.
+   * Database engines (`-pgs`, `-mng`, `-vlk`) must never attach directly to `*-dtz-net` or `global-uob-net`.
    * `<org>-gtw-cfd` must never attach directly to `*-dtz-net`.
    * Generated SSH tunnels must bind strictly to `127.0.0.1`, never `0.0.0.0`.
 6. **Testing Command:** Run `python -m unittest discover -s tests -v` before finalizing any change.
