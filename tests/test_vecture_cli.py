@@ -550,6 +550,20 @@ class TestRcloneModule(unittest.TestCase):
         self.assertTrue(deleted)
         self.assertEqual(rclone.list_rclone_remotes(conf_path), [])
 
+        # Backblaze B2 S3 alias maps to official Rclone S3 provider 'Other'
+        b2_res = rclone.configure_s3_remote(
+            catalog=self.catalog,
+            org_acronym="acme",
+            config_dir=config_dir,
+            remote_name="b2prod",
+            provider="Backblaze",
+            access_key_id=ak,
+            secret_access_key=sk,
+            region="us-east-005",
+            endpoint="https://s3.us-east-005.backblazeb2.com",
+        )
+        self.assertEqual(b2_res["provider"], "Other")
+
     def test_configure_rclone_vfs_preserves_env_comments_and_rejects_bad_values(self) -> None:
         env_path = Path(self.tmp.name) / ".env"
         env_path.write_text(

@@ -2,6 +2,11 @@
 
 All notable changes to **Vecture CLI (`vecture-cli`)** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-11
+
+### Fixed
+* **Rclone S3 Provider Mapping for Backblaze B2:** Mapped Backblaze B2 S3-compatible selection to Rclone's valid `provider = Other` (eliminating `s3 provider "Backblaze" not known`) and normalized `"Backblaze"`/`"B2"` aliases in `configure_s3_remote`.
+
 ## [1.1.1] - 2026-12-11
 
 ### Fixed

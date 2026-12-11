@@ -40,10 +40,15 @@ S3_PROVIDERS: tuple[str, ...] = (
     "Minio",
     "Wasabi",
     "DigitalOcean",
-    "Backblaze",
     "Ceph",
     "Other",
 )
+
+_S3_PROVIDER_ALIASES: dict[str, str] = {
+    "backblaze": "Other",
+    "backblaze b2": "Other",
+    "b2": "Other",
+}
 
 S3_ACL_OPTIONS: tuple[str, ...] = (
     "private",
@@ -256,6 +261,7 @@ def configure_s3_remote(
     clean_name = msg
 
     clean_provider = provider.strip() or "Other"
+    clean_provider = _S3_PROVIDER_ALIASES.get(clean_provider.lower(), clean_provider)
     clean_ak = access_key_id.strip()
     clean_sk = secret_access_key.strip()
     if not clean_ak or not clean_sk:
@@ -708,9 +714,14 @@ def run_rclone_menu(
                 ).ask()
                 if not remote_name:
                     continue
+                provider_choices = [Choice(title=p, value=p) for p in S3_PROVIDERS]
+                provider_choices.insert(
+                    5,
+                    Choice(title="Backblaze B2 (S3-compatible -> Other)", value="Other"),
+                )
                 provider = questionary.select(
                     t("rcl.prompt.provider"),
-                    choices=list(S3_PROVIDERS),
+                    choices=provider_choices,
                     style=VECTURE_PROMPT_STYLE,
                 ).ask()
                 if not provider:
