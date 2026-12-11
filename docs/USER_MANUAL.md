@@ -43,8 +43,14 @@ Vecture splits responsibilities cleanly between declarative Compose stacks (`vec
 When database troubleshooting is needed without exposing container ports on the Docker host:
 
 1. In **3. Databases & Dynamic TCP Streams**, toggle a stream `ON` inside `<org>-cdv-amb` (or `<org>-<pkg>-std-amb`), targeting `<org>-cdv-pgs`, `<org>-cdv-mng`, or `<org>-cdv-vlk`.
-2. In **4. Live Topology & SSH Inspection**, generate a loopback SSH command (`ssh -N -L 127.0.0.1:<local_port>:<container_ip>:<db_port> <user>@<host>`).
+2. In **5. Live Topology & SSH Inspection**, generate a loopback SSH command (`ssh -N -L 127.0.0.1:<local_port>:<container_ip>:<db_port> <user>@<host>`).
 3. Toggle the stream `OFF` as soon as inspection completes.
+
+### Step 5: Rclone VFS & S3 Storage Management
+
+1. Open **4. Rclone VFS & S3 Storage** -> **Configure S3 / S3-compatible remote credentials (`rclone.conf`)** to add a remote (AWS, Cloudflare R2, MinIO, Wasabi, etc.) cleanly without exposing secrets in logs.
+2. Open **Configure VFS cache mode, limits & target remote (`datavault/.env`)** to set `RCLONE_REMOTE_TARGET`, `RCLONE_VFS_CACHE_MODE` (`full`, `writes`, `minimal`, `off`), `RCLONE_VFS_CACHE_MAX_SIZE`, and `RCLONE_UID`/`RCLONE_GID`.
+3. Use **Test remote connectivity (`rclone lsd`)** and **Restart or recreate `<org>-cdv-rcl` to apply changes**.
 
 ---
 

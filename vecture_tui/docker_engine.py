@@ -134,6 +134,25 @@ class DockerEngine:
                 parsed[key] = val
         return parsed
 
+    def get_container_mounts(self, container: Any) -> list[dict[str, Any]]:
+        """Return list of mount definitions from container.attrs['Mounts']."""
+        return list((container.attrs or {}).get("Mounts") or [])
+
+    def get_container_labels(self, container: Any) -> dict[str, str]:
+        """Return label mapping from container.attrs['Config']['Labels']."""
+        labels = ((container.attrs or {}).get("Config") or {}).get("Labels") or {}
+        return dict(labels)
+
+    def restart_container(self, container_name: str, timeout: int = 60) -> None:
+        """Restart an existing container with an explicit stop timeout."""
+        container = self.get_container(container_name)
+        if container is None:
+            raise DockerEngineError(f"Container '{container_name}' not found.")
+        try:
+            container.restart(timeout=timeout)
+        except DockerException as exc:
+            raise DockerEngineError(f"Failed to restart '{container_name}': {exc}") from exc
+
     def exec_in_container(
         self,
         container_name: str,

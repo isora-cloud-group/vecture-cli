@@ -17,6 +17,7 @@ vecture-cli/
 │       ├── organizations.py       # Tenant registration & live EGB/CDV/APM block correlation
 │       ├── networks.py            # UOB/DTZ/EGB/CDV/APM network creation + live isolation audit
 │       ├── databases.py           # PG role provisioning, DDL serializer, Nginx streams.d, CDV status
+│       ├── rclone.py              # Rclone S3 credentials (rclone.conf), VFS .env tuning & FUSE lifecycle
 │       ├── topology.py            # Live Rich DTZ topology tree + 127.0.0.1 SSH tunnel assistant
 │       ├── acronyms.py            # Official 3-to-4-letter abbreviation catalog
 │       └── audit_logs.py          # Change log filtering and JSON/Markdown export

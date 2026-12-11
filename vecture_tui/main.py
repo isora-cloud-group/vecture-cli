@@ -32,6 +32,7 @@ from vecture_tui.modules import (
     databases,
     networks,
     organizations,
+    rclone,
     topology,
 )
 from vecture_tui.theme import (
@@ -205,6 +206,7 @@ def _run_interactive_tui(
                 Choice(title=t("menu.main.orgs"), value="orgs"),
                 Choice(title=t("menu.main.networks"), value="networks"),
                 Choice(title=t("menu.main.databases"), value="databases"),
+                Choice(title=t("menu.main.rclone"), value="rclone"),
                 Choice(title=t("menu.main.topology"), value="topology"),
                 Choice(title=t("menu.main.acronyms"), value="acronyms"),
                 Choice(title=t("menu.main.audit"), value="audit"),
@@ -226,6 +228,8 @@ def _run_interactive_tui(
             networks.run_networks_menu(console, catalog, engine)
         elif choice == "databases":
             databases.run_databases_menu(console, catalog, engine)
+        elif choice == "rclone":
+            rclone.run_rclone_menu(console, catalog, engine)
         elif choice == "topology":
             topology.run_topology_menu(console, catalog, engine)
         elif choice == "acronyms":
@@ -268,7 +272,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     logs_parser = subparsers.add_parser("logs", help="Query recorded change logs.")
     logs_parser.add_argument("--org", default=None, help="Filter by organization acronym.")
-    logs_parser.add_argument("--module", default=None, help="Filter by module (ORG, NET, DB, STREAM, ACRONYM, AUDIT).")
+    logs_parser.add_argument("--module", default=None, help="Filter by module (ORG, NET, DB, RCLONE, STREAM, ACRONYM, AUDIT).")
     logs_parser.add_argument("--status", default=None, help="Filter by status (SUCCESS, WARNING, ERROR).")
     logs_parser.add_argument("--limit", type=int, default=50, help="Maximum number of rows to display.")
     return parser

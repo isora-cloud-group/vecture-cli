@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vecture-cli"
-version = "1.0.1"
+version = "1.1.0"
 description = "Vecture Infrastructure Control Plane CLI/TUI for Isora Cloud Group"
 readme = "README.md"
 requires-python = ">=3.11"

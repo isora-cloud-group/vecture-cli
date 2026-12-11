@@ -2,6 +2,16 @@
 
 All notable changes to **Vecture CLI (`vecture-cli`)** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+* **Rclone VFS & S3 Storage Module (`vecture_tui/modules/rclone.py`):**
+  * Inspect `<org>-cdv-rcl` live container status, health, FUSE mount (`/proc/mounts`), `/cache` usage, and active VFS configuration.
+  * Configure S3 / S3-compatible remotes (`AWS`, `Cloudflare`, `Minio`, `Wasabi`, `DigitalOcean`, `Backblaze`, `Ceph`, `Other`) in `rclone.conf` with masked secret input, `0600` permissions, and zero-secret audit logging.
+  * Tune `RCLONE_REMOTE_TARGET`, `RCLONE_VFS_CACHE_MODE` (`full`, `writes`, `minimal`, `off`), `RCLONE_VFS_CACHE_MAX_SIZE`, `RCLONE_VFS_CACHE_MAX_AGE`, `RCLONE_VFS_WRITE_BACK`, `RCLONE_VFS_CACHE_POLL_INTERVAL`, `RCLONE_DIR_CACHE_TIME`, `RCLONE_UID`, and `RCLONE_GID` inside `datavault/.env` while preserving comments and unrelated keys.
+  * List/delete remotes, run `rclone lsd` connectivity tests inside `<org>-cdv-rcl`, and apply changes via container restart or `docker compose up -d --force-recreate cdv-rcl`.
+* Full English and Spanish (`en.json` / `es.json`) translations and unit tests (`TestRcloneModule`, locale key parity).
+
 ## [1.0.1] - 2026-12-11
 
 ### Removed

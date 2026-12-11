@@ -19,14 +19,20 @@ from vecture_tui.modules import (
     databases,
     networks,
     organizations,
+    rclone,
     topology,
 )
 from vecture_tui.validators import (
     generate_safe_password,
+    validate_numeric_id,
     validate_org_acronym,
     validate_pkg_code,
     validate_port,
+    validate_rclone_duration,
+    validate_rclone_remote_name,
+    validate_rclone_size,
     validate_sql_identifier,
+    validate_vfs_cache_mode,
 )
 
 
@@ -463,6 +469,165 @@ class TestI18n(unittest.TestCase):
         cat.log_change("acme", "ORG", "REGISTER_ORG", "acme", {"lang": "es"}, "SUCCESS")
         code = cli_run(["--db", str(db_file), "--lang", "es", "logs", "--org", "acme"])
         self.assertEqual(code, 0)
+
+    def test_en_and_es_locale_key_parity(self) -> None:
+        en_data = json.loads((BUILTIN_LOCALES_DIR / "en.json").read_text(encoding="utf-8"))
+        es_data = json.loads((BUILTIN_LOCALES_DIR / "es.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(en_data.keys()), set(es_data.keys()))
+
+
+class TestRcloneModule(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.catalog = VectureCatalog(db_path=Path(self.tmp.name) / "test.db")
+        self.engine = MagicMock(spec=DockerEngine)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_rclone_validators(self) -> None:
+        self.assertTrue(validate_rclone_remote_name("s3prod")[0])
+        self.assertTrue(validate_rclone_remote_name("cf-r2_eu")[0])
+        self.assertFalse(validate_rclone_remote_name("bad:name")[0])
+        self.assertFalse(validate_rclone_remote_name("1startsdigit")[0])
+
+        for mode in ("full", "writes", "minimal", "off"):
+            self.assertTrue(validate_vfs_cache_mode(mode)[0])
+        self.assertFalse(validate_vfs_cache_mode("invalid")[0])
+
+        self.assertTrue(validate_rclone_size("20G")[0])
+        self.assertTrue(validate_rclone_size("512M")[0])
+        self.assertFalse(validate_rclone_size("20GB")[0])
+
+        self.assertTrue(validate_rclone_duration("15s")[0])
+        self.assertTrue(validate_rclone_duration("24h")[0])
+        self.assertFalse(validate_rclone_duration("15sec")[0])
+
+        self.assertTrue(validate_numeric_id("33")[0])
+        self.assertFalse(validate_numeric_id("-1")[0])
+        self.assertFalse(validate_numeric_id("70000")[0])
+
+    def test_s3_remote_lifecycle_and_zero_secret_logging(self) -> None:
+        config_dir = Path(self.tmp.name) / "rclone"
+        ak = "AKIAIOSFODNN7EXAMPLEKEY"
+        sk = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+
+        res = rclone.configure_s3_remote(
+            catalog=self.catalog,
+            org_acronym="acme",
+            config_dir=config_dir,
+            remote_name="s3prod",
+            provider="Minio",
+            access_key_id=ak,
+            secret_access_key=sk,
+            region="us-east-1",
+            endpoint="https://s3.internal.local",
+            acl="private",
+            force_path_style=True,
+        )
+        self.assertEqual(res["remote_name"], "s3prod")
+        conf_path = config_dir / "rclone.conf"
+        self.assertTrue(conf_path.exists())
+        conf_text = conf_path.read_text(encoding="utf-8")
+        self.assertIn("[s3prod]", conf_text)
+        self.assertIn("force_path_style = true", conf_text)
+        self.assertIn(sk, conf_text)
+
+        remotes = rclone.list_rclone_remotes(conf_path)
+        self.assertEqual(len(remotes), 1)
+        self.assertEqual(remotes[0]["name"], "s3prod")
+        self.assertEqual(remotes[0]["provider"], "Minio")
+        self.assertEqual(remotes[0]["access_key_masked"], "AKIA****EY")
+        self.assertNotIn(ak, json.dumps(remotes))
+        self.assertNotIn(sk, json.dumps(remotes))
+
+        logs = self.catalog.list_change_logs(org_acronym="acme", module="RCLONE")
+        self.assertEqual(len(logs), 1)
+        self.assertNotIn(ak, logs[0]["details"])
+        self.assertNotIn(sk, logs[0]["details"])
+
+        deleted = rclone.delete_rclone_remote(self.catalog, "acme", config_dir, "s3prod")
+        self.assertTrue(deleted)
+        self.assertEqual(rclone.list_rclone_remotes(conf_path), [])
+
+    def test_configure_rclone_vfs_preserves_env_comments_and_rejects_bad_values(self) -> None:
+        env_path = Path(self.tmp.name) / ".env"
+        env_path.write_text(
+            "# Header comment\n"
+            "ORG_NAME=acme\n"
+            "RCLONE_REMOTE_TARGET=/remote\n"
+            "RCLONE_VFS_CACHE_MAX_SIZE=20G\n",
+            encoding="utf-8",
+        )
+
+        saved = rclone.configure_rclone_vfs(
+            catalog=self.catalog,
+            org_acronym="acme",
+            env_path=env_path,
+            updates={
+                "RCLONE_REMOTE_TARGET": "s3prod:vecture-acme",
+                "RCLONE_VFS_CACHE_MODE": "writes",
+                "RCLONE_VFS_CACHE_MAX_SIZE": "50G",
+                "RCLONE_UID": "1000",
+            },
+        )
+        self.assertEqual(saved["RCLONE_VFS_CACHE_MODE"], "writes")
+        text = env_path.read_text(encoding="utf-8")
+        self.assertIn("# Header comment", text)
+        self.assertIn("ORG_NAME=acme", text)
+        self.assertIn("RCLONE_REMOTE_TARGET=s3prod:vecture-acme", text)
+        self.assertIn("RCLONE_VFS_CACHE_MODE=writes", text)
+        self.assertIn("RCLONE_VFS_CACHE_MAX_SIZE=50G", text)
+        self.assertIn("RCLONE_UID=1000", text)
+
+        with self.assertRaises(ValueError):
+            rclone.configure_rclone_vfs(
+                self.catalog,
+                "acme",
+                env_path,
+                {"RCLONE_VFS_CACHE_MODE": "invalid-mode"},
+            )
+        with self.assertRaises(ValueError):
+            rclone.configure_rclone_vfs(
+                self.catalog,
+                "acme",
+                env_path,
+                {"UNKNOWN_VAR": "x"},
+            )
+
+    def test_inspect_and_test_rclone_remote_with_mocked_engine(self) -> None:
+        fake_c = _make_fake_container("acme-cdv-rcl", status="running")
+        fake_c.attrs["State"] = {"Status": "running", "Health": {"Status": "healthy"}}
+        self.engine.get_container.return_value = fake_c
+        self.engine.get_container_mounts.return_value = [
+            {"Destination": "/config/rclone", "Source": "/opt/vecture/orgs/acme/datavault/rclone"}
+        ]
+        self.engine.get_container_labels.return_value = {
+            "com.docker.compose.project.working_dir": "/opt/vecture/orgs/acme/datavault"
+        }
+        self.engine.get_container_env.return_value = {
+            "RCLONE_REMOTE_TARGET": "s3prod:acme",
+            "RCLONE_VFS_CACHE_MODE": "full",
+            "RCLONE_VFS_CACHE_MAX_SIZE": "20G",
+        }
+        self.engine.exec_in_container.side_effect = [
+            (0, "MOUNTED"),
+            (0, "4.2G"),
+            (0, "rclone v1.76.1"),
+            (0, "          -1 2026-12-11 18:00:00        -1 acme-bucket"),
+        ]
+
+        info = rclone.inspect_rclone_status(self.engine, "acme")
+        self.assertEqual(info["status"], "running")
+        self.assertEqual(info["health"], "healthy")
+        self.assertEqual(info["fuse_mount"], "MOUNTED")
+        self.assertEqual(info["cache_usage"], "4.2G")
+        self.assertEqual(info["vfs_env"]["RCLONE_VFS_CACHE_MODE"], "full")
+        self.assertEqual(info["config_dir"], "/opt/vecture/orgs/acme/datavault/rclone")
+
+        ok_test, out_test = rclone.test_rclone_remote(self.catalog, self.engine, "acme", "s3prod:")
+        self.assertTrue(ok_test)
+        self.assertIn("acme-bucket", out_test)
 
 
 if __name__ == "__main__":
