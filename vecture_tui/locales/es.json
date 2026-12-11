@@ -321,5 +321,6 @@
   "rcl.msg.test_empty_ok": "Conexión exitosa (directorio vacío / sin buckets devueltos).",
   "rcl.panel.test_ok": "Conectividad OK ({target})",
   "rcl.panel.test_fail": "Fallo de Conectividad ({target})",
+  "rcl.msg.permission_error": "Permiso denegado al escribir {path} ({err}). Si Docker lo creó como root, ejecuta: sudo chown -R $USER:$USER {path}",
   "rcl.msg.error": "Falló la operación de Rclone: {err}"
 }

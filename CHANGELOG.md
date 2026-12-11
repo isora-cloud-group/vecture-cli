@@ -2,6 +2,11 @@
 
 All notable changes to **Vecture CLI (`vecture-cli`)** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-11
+
+### Fixed
+* **Graceful `PermissionError` / `OSError` Handling in Rclone TUI:** Catch `PermissionError` and `OSError` in `run_rclone_menu` when writing `rclone.conf` or `.env` on root-owned bind mounts, displaying an actionable `sudo chown -R $USER:$USER` remediation hint instead of an unhandled traceback.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

@@ -1008,7 +1008,10 @@ def run_rclone_menu(
                 style = "green" if ok_apply else "red"
                 console.print(f"[{style}]{out_apply}[/{style}]")
 
-        except (ValueError, DockerEngineError, subprocess.SubprocessError) as exc:
+        except PermissionError as exc:
+            target_path = getattr(exc, "filename", None) or "/opt/vecture"
+            console.print(f"[red]{t('rcl.msg.permission_error', path=target_path, err=exc)}[/red]")
+        except (ValueError, DockerEngineError, subprocess.SubprocessError, OSError) as exc:
             console.print(f"[red]{t('rcl.msg.error', err=exc)}[/red]")
 
         wait_back(console)
